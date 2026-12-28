@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Практична робота ДО-02: Стиль ділового листування та структура тексту</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .option-card {
+      transition: all 0.16s ease-in-out;
+    }
+    .option-card:hover:not(.disabled-option) {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+    }
+    .option-selected {
+      border-color: #1d4ed8 !important;
+      background-color: #eff6ff !important;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18);
+    }
+    .doc-slot {
+      transition: all 0.2s ease;
+    }
+    .doc-slot-empty {
+      background-color: #fef3c7;
+      border: 1px dashed #d97706;
+      color: #92400e;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-style: italic;
+      display: inline-block;
+    }
+    .doc-slot-filled {
+      background-color: #eff6ff;
+      border-bottom: 2px solid #2563eb;
+      color: #0f172a;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .doc-slot-correct {
+      background-color: #ecfdf5;
+      border-bottom: 2px solid #059669;
+      color: #065f46;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .doc-slot-wrong {
+      background-color: #fff1f2;
+      border-bottom: 2px solid #e11d48;
+      color: #9f1239;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Шапка застосунку з таймером та степпером -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-semibold text-blue-300 uppercase tracking-wider">
+            <span>Інформатика • 10–11 класи</span>
+            <span>•</span>
+            <span>Основи електронного документообігу</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-extrabold leading-tight mt-0.5">
+            Практична робота (ДО-02): Стиль ділового листування та структура тексту
+          </h1>
+        </div>
+
+        <!-- Ненав'язливий таймер 35:00 -->
+        <div
+          id="timer-badge"
+          class="flex items-center gap-2.5 bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-2 self-start md:self-center shrink-0"
+          title="Орієнтовний час виконання практичної роботи — 35 хвилин"
+        >
+          <svg class="w-5 h-5 text-blue-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+          </svg>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Залишок часу</div>
+            <div id="timer-display" class="text-base sm:text-lg font-extrabold font-mono text-white leading-tight mt-0.5">35:00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Індикатор прогресу етапів (Степпер) -->
+      <nav aria-label="Етапи виконання роботи" class="mt-4 pt-3 border-t border-white/10">
+        <ol class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-semibold">
+          <li id="step-ind-1" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-600/30 border border-blue-400/50 text-white">
+            <span class="w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[11px] font-bold shrink-0">1</span>
+            <span class="truncate">Завдання</span>
+          </li>
+          <li id="step-ind-2" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-slate-400">
+            <span class="w-5 h-5 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
+            <span class="truncate">Пропускна частина</span>
+          </li>
+          <li id="step-ind-3" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-slate-400">
+            <span class="w-5 h-5 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] font-bold shrink-0">3</span>
+            <span class="truncate">Контрольна частина</span>
+          </li>
+          <li id="step-ind-4" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-slate-400">
+            <span class="w-5 h-5 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] font-bold shrink-0">4</span>
+            <span class="truncate">Сертифікат</span>
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основний контейнер -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-grow">
+
+    <!-- Глобальне повідомлення про помилку чи статус -->
+    <div id="message-box" role="alert" class="hidden rounded-xl border p-4 text-sm font-medium shadow-sm"></div>
+
+    <!-- ===================================================================== -->
+    <!-- ЕТАП 1: СТАРТОВИЙ ЕКРАН (ДЕТАЛЬНЕ ЗАВДАННЯ)                           -->
+    <!-- ===================================================================== -->
+    <section id="stage-intro" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="border-b border-slate-100 pb-5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+            Інструкція до практичної роботи • Розраховано на 35 хвилин
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
+            Завдання практичної роботи ДО-02
+          </h2>
+          <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+            <strong>Мета роботи:</strong> закріпити правила офіційно-ділового стилю, логічної структури тексту та етикету електронного листування; навчитися редагувати розмовний текст у діловий, коректно оформлювати електронний лист-запит і лист-відповідь із дотриманням чинних стандартів діловодства.
+          </p>
+        </div>
+
+        <!-- Уміння, що перевіряються -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide mb-2.5">Перевірювані вміння та навички</h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+              <li class="flex items-start gap-2">
+                <span class="text-blue-700 font-bold">✓</span>
+                <span>Вилучати розмовну лексику, емоційність і зайву канцелярщину з ділового тексту.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-blue-700 font-bold">✓</span>
+                <span>Структурувати зміст за логічними елементами: звертання, підстава, нумеровані пункти, строк відповіді, підпис.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-blue-700 font-bold">✓</span>
+                <span>Формулювати змістовну тему листа, зберігати ланцюжок листування (<code>Re:</code>) та коректно зазначати вкладені файли.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Розподіл часу -->
+          <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-blue-950 uppercase tracking-wide mb-2.5">Орієнтовний розподіл часу (35 хв)</h3>
+            <div class="space-y-2.5 text-xs sm:text-sm">
+              <div class="flex items-center justify-between bg-white rounded-lg px-3.5 py-2 border border-blue-100">
+                <span class="font-semibold text-slate-800">1. Пропускна частина (10 тестів)</span>
+                <span class="font-bold text-blue-700">~10 хв</span>
+              </div>
+              <div class="flex items-center justify-between bg-white rounded-lg px-3.5 py-2 border border-blue-100">
+                <span class="font-semibold text-slate-800">2. Контрольна частина (3 листи-конструктори)</span>
+                <span class="font-bold text-blue-700">~20 хв</span>
+              </div>
+              <div class="flex items-center justify-between bg-white rounded-lg px-3.5 py-2 border border-blue-100">
+                <span class="font-semibold text-slate-800">3. Реєстрація, аналіз та надсилання сертифіката</span>
+                <span class="font-bold text-blue-700">~5 хв</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Покроковий алгоритм у 2 етапи -->
+        <div>
+          <h3 class="text-base font-bold text-slate-900 mb-3">Порядок виконання роботи</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl border-2 border-amber-200 bg-amber-50/50 p-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Етап 1 • Допуск</span>
+                <span class="text-xs font-bold bg-amber-200/80 text-amber-950 px-2.5 py-0.5 rounded-full">Поріг ≥ 80%</span>
+              </div>
+              <h4 class="text-base font-bold text-slate-900">Пропускна частина (теоретичний тест)</h4>
+              <p class="text-xs sm:text-sm text-slate-700 mt-1.5 leading-relaxed">
+                Складається з <strong>10 запитань</strong> із однією правильною відповіддю. Для допуску до контрольної частини необхідно набрати <strong>не менше 80% (8 із 10 правильних відповідей)</strong>. Якщо результат нижчий, ви побачите аналіз проблемних правил і зможете пройти тест повторно.
+              </p>
+            </div>
+
+            <div class="rounded-xl border-2 border-emerald-200 bg-emerald-50/50 p-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Етап 2 • Оцінювання</span>
+                <span class="text-xs font-bold bg-emerald-200/80 text-emerald-950 px-2.5 py-0.5 rounded-full">Макс. 12 балів</span>
+              </div>
+              <h4 class="text-base font-bold text-slate-900">Контрольна частина (візуальний конструктор)</h4>
+              <p class="text-xs sm:text-sm text-slate-700 mt-1.5 leading-relaxed">
+                Містить <strong>3 практичні завдання</strong> (12 елементів по 1 балу): редагування службового листа, конструювання листа-запиту та листа-відповіді у візуальних формах. Саме за цю частину виставляється підсумкова оцінка, формується іменний сертифікат і надсилається вчителю.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Критерії оцінювання -->
+        <div class="rounded-xl border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-700">
+            Критерії оцінювання контрольної частини (12-бальна шкала)
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 text-xs sm:text-sm bg-white">
+            <div class="p-3.5 text-center">
+              <div class="font-extrabold text-emerald-700 text-base">10–12 балів</div>
+              <div class="font-semibold text-slate-800 mt-0.5">Високий рівень</div>
+              <div class="text-slate-500 text-xs">83% – 100%</div>
+            </div>
+            <div class="p-3.5 text-center">
+              <div class="font-extrabold text-blue-700 text-base">7–9 балів</div>
+              <div class="font-semibold text-slate-800 mt-0.5">Достатній рівень</div>
+              <div class="text-slate-500 text-xs">58% – 75%</div>
+            </div>
+            <div class="p-3.5 text-center">
+              <div class="font-extrabold text-amber-700 text-base">4–6 балів</div>
+              <div class="font-semibold text-slate-800 mt-0.5">Середній рівень</div>
+              <div class="text-slate-500 text-xs">33% – 50%</div>
+            </div>
+            <div class="p-3.5 text-center">
+              <div class="font-extrabold text-rose-700 text-base">1–3 бали</div>
+              <div class="font-semibold text-slate-800 mt-0.5">Початковий рівень</div>
+              <div class="text-slate-500 text-xs">до 25%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-center sm:justify-end">
+          <button
+            type="button"
+            id="btn-start-admission"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-blue-700 text-white text-sm sm:text-base font-bold shadow-md hover:bg-blue-800 active:bg-blue-900 transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Розпочати пропускну частину</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ЕТАП 2: ПРОПУСКНА ЧАСТИНА (ТЕСТ-ДОПУСК, 10 ПИТАНЬ, ПОРІГ 80%)         -->
+    <!-- ===================================================================== -->
+    <section id="stage-admission" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Етап 1 • Пропускна частина</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+              Тест-допуск: Правила ділового листування та етикету
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Оберіть одну правильну відповідь у кожному з 10 запитань. Для допуску до контрольної частини потрібно набрати <strong>не менше 80% (8 із 10)</strong>.
+            </p>
+          </div>
+          <div class="bg-slate-100 border border-slate-200 rounded-xl px-4 py-2 text-center shrink-0 self-start">
+            <div class="text-[11px] font-semibold uppercase text-slate-500">Спроба</div>
+            <div id="admission-attempt-badge" class="text-lg font-extrabold text-slate-900">#1</div>
+          </div>
+        </div>
+
+        <!-- Контейнер 10 тестових запитань -->
+        <div id="admission-questions-container" class="mt-6 space-y-5"></div>
+
+        <!-- Панель перевірки пропускного тесту -->
+        <div class="mt-6 pt-5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div id="admission-progress-text" class="text-sm font-bold text-slate-800">
+            Надано відповідей: 0 із 10
+          </div>
+          <button
+            type="button"
+            id="btn-check-admission"
+            class="w-full sm:w-auto px-7 py-3 rounded-xl bg-blue-700 text-white text-sm font-bold shadow-sm hover:bg-blue-800 active:bg-blue-900 transition cursor-pointer"
+          >
+            Перевірити пропускний тест
+          </button>
+        </div>
+
+        <!-- Блок результату пропускного тесту -->
+        <div id="admission-result-panel" class="hidden mt-6 rounded-2xl border-2 p-5 sm:p-6 space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ЕТАП 3: КОНТРОЛЬНА ЧАСТИНА (ВІЗУАЛЬНИЙ КОНСТРУКТОР, 12 БАЛІВ)         -->
+    <!-- ===================================================================== -->
+    <section id="stage-control" class="hidden space-y-6">
+      <div class="bg-blue-950 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-300">Етап 2 • Контрольна частина (оцінювання)</span>
+          <h2 class="text-lg sm:text-2xl font-extrabold mt-0.5">
+            Візуальний конструктор ділових документів
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Обирайте коректні фрагменти для кожного документа — вони миттєво відображатимуться у візуальній формі листа. Усього 12 елементів (максимум 12 балів).
+          </p>
+        </div>
+        <div class="bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-center shrink-0 self-start sm:self-center">
+          <div class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Прогрес</div>
+          <div id="control-header-counter" class="text-lg font-extrabold text-white">0 / 12</div>
+        </div>
+      </div>
+
+      <!-- Контейнер для 3 інтерактивних завдань із візуальними формами -->
+      <div id="tasks-container" class="space-y-8"></div>
+
+      <!-- Панель керування перевіркою контрольної частини -->
+      <section id="control-action-bar" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-sm text-slate-600 text-center sm:text-left">
+          <span id="progress-counter" class="font-bold text-slate-900">Обрано елементів: 0 із 12</span>
+          <p class="text-xs text-slate-500 mt-0.5">Перевірте зібрані листи у візуальних формах вище та натисніть кнопку завершення.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
+          <button
+            type="button"
+            id="btn-reset-control"
+            class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 active:bg-slate-100 transition cursor-pointer"
+          >
+            Очистити вибір
+          </button>
+          <button
+            type="button"
+            id="btn-submit-control"
+            class="px-6 py-2.5 rounded-xl bg-blue-700 text-white text-sm font-bold shadow-sm hover:bg-blue-800 active:bg-blue-900 transition cursor-pointer"
+          >
+            Завершити роботу та оформити сертифікат
+          </button>
+        </div>
+      </section>
+
+      <!-- Форма реєстрації учня ПІСЛЯ завершення контрольної частини -->
+      <section id="registration-modal-section" class="hidden bg-white rounded-2xl border-2 border-blue-700 shadow-lg p-5 sm:p-7">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Реєстрація результату</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+              Введіть дані для формування іменного сертифіката
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Після підтвердження буде сформовано сертифікат з аналізом помилок для надсилання до Єдиного реєстру робіт.
+            </p>
+          </div>
+          <span class="text-xs font-semibold text-blue-900 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full shrink-0">
+            Обов’язкові поля *
+          </span>
+        </div>
+
+        <div id="registration-error-box" role="alert" class="hidden mb-4 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs sm:text-sm font-medium text-rose-900"></div>
+
+        <form id="registration-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="input-student-class" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Клас навчання *
+            </label>
+            <input
+              type="text"
+              id="input-student-class"
+              placeholder="Наприклад: 10-А або 11-Б"
+              autocomplete="off"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition"
+            />
+          </div>
+
+          <div>
+            <label for="input-student-name" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Прізвище та ім’я учня / учениці *
+            </label>
+            <input
+              type="text"
+              id="input-student-name"
+              placeholder="Наприклад: Школяр Іван"
+              autocomplete="name"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition"
+            />
+          </div>
+
+          <div class="md:col-span-2 pt-2 flex flex-wrap items-center justify-end gap-3">
+            <button
+              type="submit"
+              id="btn-generate-certificate"
+              class="px-7 py-3 rounded-xl bg-blue-700 text-white text-sm font-bold shadow-sm hover:bg-blue-800 active:bg-blue-900 transition cursor-pointer"
+            >
+              Сформувати сертифікат та показати результати
+            </button>
+          </div>
+        </form>
+      </section>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ЕТАП 4: РЕЗУЛЬТАТИ, РОЗБІР ПОМИЛОК, СЕРТИФІКАТ ТА ЄДИНИЙ РЕЄСТР       -->
+    <!-- ===================================================================== -->
+    <section id="stage-results" class="hidden space-y-6">
+
+      <!-- Панель сертифіката та надсилання до Єдиного реєстру робіт -->
+      <div id="certificate-panel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Етап 4 • Іменний сертифікат</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+              Сертифікат про виконання практичної роботи ДО-02
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Перевірте правильність прізвища, класу та натисніть «Надіслати результат вчителю» для збереження в Єдиному реєстрі робіт.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              id="btn-download-png"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 active:bg-slate-100 transition cursor-pointer"
+            >
+              Завантажити сертифікат (PNG)
+            </button>
+            <button
+              type="button"
+              id="btn-send-teacher"
+              class="px-6 py-2.5 rounded-xl bg-blue-700 text-white text-xs sm:text-sm font-bold hover:bg-blue-800 active:bg-blue-900 disabled:opacity-60 disabled:cursor-not-allowed transition cursor-pointer shadow-sm"
+            >
+              Надіслати результат вчителю
+            </button>
+          </div>
+        </div>
+
+        <!-- Банер статусу відправлення до Єдиного реєстру робіт -->
+        <div
+          id="send-status-banner"
+          role="status"
+          aria-live="polite"
+          class="hidden rounded-xl border p-4 text-xs sm:text-sm font-semibold shadow-sm"
+        ></div>
+
+        <!-- Полотно сертифіката (PNG для перегляду, завантаження та відправлення) -->
+        <div class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3 sm:p-5 overflow-hidden">
+          <canvas
+            id="certificate-canvas"
+            width="1200"
+            height="960"
+            class="w-full h-auto rounded-xl border border-slate-200 shadow-md bg-white block"
+          ></canvas>
+        </div>
+      </div>
+
+      <!-- Зведена картка аналізу помилок та еталонних зразків -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Детальний аналіз виконання</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Розбір помилок та еталонні зразки</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Порівняйте власні варіанти з еталонними діловими листами, щоб закріпити матеріал.
+            </p>
+          </div>
+          <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 self-start">
+            <div class="text-center">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Оцінка</div>
+              <div id="summary-grade" class="text-3xl font-extrabold text-blue-800">12 / 12</div>
+            </div>
+            <div class="h-10 w-px bg-slate-200"></div>
+            <div>
+              <div id="summary-level" class="text-sm font-bold text-slate-900">Високий рівень</div>
+              <div id="summary-percent" class="text-xs text-slate-500">100% правильних рішень</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Детальний розбір кожної допущеної помилки -->
+        <div id="mistakes-review-wrapper"></div>
+
+        <!-- Зібрані еталонні тексти -->
+        <div>
+          <h3 class="text-base font-bold text-slate-900 mb-3">Еталонні зразки сконструйованих документів:</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div class="font-bold text-blue-950 border-b border-slate-200 pb-2 mb-2">1. Відредагований службовий лист</div>
+              <p class="text-slate-700 leading-relaxed">
+                Добрий день, шановні організатори! У зв’язку з підготовкою учнівської команди до участі в хакатоні просимо надати уточнену інформацію. Просимо надіслати: 1) програму та розклад заходу у форматі PDF; 2) вимоги до кількісного складу команди. Відповідь просимо надіслати до 16.12.2026. Заздалегідь дякуємо за співпрацю.
+              </p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div class="font-bold text-blue-950 border-b border-slate-200 pb-2 mb-2">2. Електронний лист-запит</div>
+              <p class="text-slate-700 leading-relaxed">
+                <strong>Тема:</strong> Запит щодо участі учнів 11 класу в обласному хакатоні з цифрової грамотності<br /><br />
+                У зв’язку з формуванням команди закладу освіти для участі в обласному хакатоні з цифрової грамотності звертаємося до Вас із проханням надати роз’яснення. Просимо поінформувати про: 1) граничний строк подання заявки; 2) вимоги до складу команди; 3) формат проведення заходу. Відповідь просимо надіслати до 16.12.2026.<br /><br />
+                З повагою, Олександр Коваленко, координатор команди 11-А класу Ліцею № 1, тел.: +38 (000) 000-00-00
+              </p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div class="font-bold text-blue-950 border-b border-slate-200 pb-2 mb-2">3. Електронний лист-відповідь</div>
+              <p class="text-slate-700 leading-relaxed">
+                <strong>Тема:</strong> Re: Запит щодо участі учнів 11 класу в обласному хакатоні з цифрової грамотності<br /><br />
+                Шановний Олександре Олексійовичу! У відповідь на Ваш запит від 13.12.2026 повідомляємо необхідну інформацію: 1) заявки приймаються до 18.12.2026 включно; 2) склад команди — до 4 учнів та 1 керівник; 3) відбірковий етап відбудеться в онлайн-форматі. Детальну програму заходу додаємо у вкладенні (файл Programa_Hakaton_2026.pdf). З повагою, оргкомітет заходу.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Кнопка повного перезапуску -->
+        <div class="pt-4 border-t border-slate-100 flex justify-end">
+          <button
+            type="button"
+            id="btn-restart-all"
+            class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition cursor-pointer"
+          >
+            Пройти практичну роботу заново
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-500">
+    Навчальний інтерактивний модуль до курсу «Основи електронного документообігу» (Урок ДО-02) • Розраховано на 35 хв
+  </footer>
+
+  <script>
+    // =========================================================================
+    // КОНФІГУРАЦІЯ ЄДИНОГО РЕЄСТРУ РОБІТ (GOOGLE APPS SCRIPT)
+    // =========================================================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz-w-mRkp1kC2AaTTfmxhydnSnoTejv8oM2mtQ3fdFgTomfE00MiQ5NZEECP-6_fwZ-ig/exec";
+    const WORK_CODE = "ДО-02";
+    const MAX_TOTAL_BYTES = 15 * 1024 * 1024; // 15 МБ
+    const TOTAL_DURATION_SECONDS = 35 * 60;   // 35 хвилин
+    const ADMISSION_THRESHOLD_PERCENT = 80;   // Мінімум 80% (8 із 10)
+    const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+    // =========================================================================
+    // ДАНІ ПРОПУСКНОЇ ЧАСТИНИ (10 ТЕСТІВ ІЗ ЯКІСНИМИ ДИСТРАКТОРАМИ)
+    // =========================================================================
+    const ADMISSION_QUESTIONS = [
+      {
+        id: 'adm_q1',
+        topic: 'Ознаки офіційно-ділового стилю',
+        question: 'Яка сукупність мовних ознак є визначальною для тексту офіційно-ділового стилю?',
+        ruleHint: 'Офіційно-діловий стиль вимагає точності, логічності, стислості, стандартизованості та емоційної нейтральності викладу.',
+        options: [
+          {
+            id: 'a1_1',
+            text: 'Точність, логічність, емоційна нейтральність та використання усталених ділових формулювань.',
+            isCorrect: true
+          },
+          {
+            id: 'a1_2',
+            text: 'Образність, емоційна виразність, авторські метафори та вільний порядок викладу фактів.'
+          },
+          {
+            id: 'a1_3',
+            text: 'Максимальне насичення архаїзмами, складними канцеляризмами та багаторівневими зворотами.'
+          },
+          {
+            id: 'a1_4',
+            text: 'Неформальний тон, скорочені розмовні слова та використання знаків оклику для підкреслення важливості.'
+          }
+        ]
+      },
+      {
+        id: 'adm_q2',
+        topic: 'Формулювання теми електронного листа',
+        question: 'Яке формулювання поля «Тема» найкраще відповідає нормам ділового електронного листування?',
+        ruleHint: 'Тема листа має бути стислою, конкретною, інформативною, без КАПСУ, зайвих знаків оклику та перенесення всього тексту листа.',
+        options: [
+          {
+            id: 'a2_1',
+            text: 'Запит щодо умов участі команди 10-А класу у весняному ІТ-турнірі',
+            isCorrect: true
+          },
+          {
+            id: 'a2_2',
+            text: 'ТЕРМІНОВО! Просимо якнайшвидше відповісти щодо ІТ-турніру!!!'
+          },
+          {
+            id: 'a2_3',
+            text: 'Добрий день, надішліть нам, будь ласка, програму та вимоги до команди для участі в турнірі'
+          },
+          {
+            id: 'a2_4',
+            text: 'Питання щодо заходу (важливе повідомлення)'
+          }
+        ]
+      },
+      {
+        id: 'adm_q3',
+        topic: 'Логічна структура службового листа',
+        question: 'Яка послідовність логічних елементів є найбільш коректною для класичного ділового листа-запиту?',
+        ruleHint: 'Стандартна логіка ділового листа: звертання → підстава/мета звернення → чіткий перелік запитань (бажано нумерований) і строк відповіді → ввічливе завершення та підпис.',
+        options: [
+          {
+            id: 'a3_1',
+            text: 'Звертання → підстава й мета звернення → структурований перелік питань і строк відповіді → завершення та підпис.',
+            isCorrect: true
+          },
+          {
+            id: 'a3_2',
+            text: 'Строк очікування відповіді → перелік питань → пояснення підстави → звертання та контактні дані.'
+          },
+          {
+            id: 'a3_3',
+            text: 'Контактний підпис → перелік вкладених файлів → мета звернення → загальні побажання адресату.'
+          },
+          {
+            id: 'a3_4',
+            text: 'Звертання → перелік усіх можливих зауважень → нагадування про терміновість → підстава листа.'
+          }
+        ]
+      },
+      {
+        id: 'adm_q4',
+        topic: 'Префікси теми під час відповіді та пересилання',
+        question: 'Який префікс у темі електронного листа використовується для збереження ланцюжка листування під час відповіді адресату?',
+        ruleHint: 'Для відповіді у межах одного ланцюжка використовується префікс «Re:» зі збереженням початкової теми, тоді як «Fwd:» означає пересилання.',
+        options: [
+          {
+            id: 'a4_1',
+            text: '«Re:» із повним збереженням початкової теми вхідного листа.',
+            isCorrect: true
+          },
+          {
+            id: 'a4_2',
+            text: '«Fwd:» із додаванням дати написання відповіді на початку рядка.'
+          },
+          {
+            id: 'a4_3',
+            text: 'Повна заміна теми на слово «Відповідь» без префіксів для стислості.'
+          },
+          {
+            id: 'a4_4',
+            text: '«CC:» із зазначенням прізвища відправника вхідного повідомлення.'
+          }
+        ]
+      },
+      {
+        id: 'adm_q5',
+        topic: 'Вказання строків виконання або відповіді',
+        question: 'Який варіант формулювання строку очікуваної відповіді є найточнішим у діловому листуванні?',
+        ruleHint: 'У діловому листі слід зазначати конкретну календарну дату (наприклад, «до 16.12.2026»), уникаючи розмитих висловів на кшталт «найближчим часом».',
+        options: [
+          {
+            id: 'a5_1',
+            text: 'Відповідь просимо надіслати до 16.12.2026.',
+            isCorrect: true
+          },
+          {
+            id: 'a5_2',
+            text: 'Відповідь просимо надіслати найближчим часом, за першої можливості.'
+          },
+          {
+            id: 'a5_3',
+            text: 'Чекаємо на оперативну відповідь якомога швидше до кінця тижня.'
+          },
+          {
+            id: 'a5_4',
+            text: 'Будемо вдячні, якщо відповісте сьогодні або завтра у зручний момент.'
+          }
+        ]
+      },
+      {
+        id: 'adm_q6',
+        topic: 'Робота з вкладеними файлами та їх іменування',
+        question: 'Як правильно оформити повідомлення про прикріплений файл та обрати його назву для ділового листа?',
+        ruleHint: 'Про наявність вкладення обов’язково згадують у тексті листа, а файл називають зрозуміло, без випадкових слів («новий_2»), бажано у форматі PDF для перегляду.',
+        options: [
+          {
+            id: 'a6_1',
+            text: 'Згадати в тексті про вкладення та надати файлу змістовну назву, наприклад «Programa_Hakaton_2026.pdf».',
+            isCorrect: true
+          },
+          {
+            id: 'a6_2',
+            text: 'Прикріпити файл без згадки у тексті, оскільки поштовий клієнт автоматично показує іконку скріпки.'
+          },
+          {
+            id: 'a6_3',
+            text: 'Зберегти документ під назвою «документ_фінал_2_новий.docx» і написати в тексті «дивіться нижче».'
+          },
+          {
+            id: 'a6_4',
+            text: 'Перейменувати файл на «123.pdf», щоб скоротити довжину імені та зменшити розмір листа.'
+          }
+        ]
+      },
+      {
+        id: 'adm_q7',
+        topic: 'Уникнення зайвої канцелярщини та розмовних слів',
+        question: 'Яке речення є стилістично бездоганним для ділового листа (без розмовної лексики та надмірної канцелярщини)?',
+        ruleHint: 'Сучасний діловий стиль уникає як сленгу («скиньте», «пдфку»), так і штучного нагромадження канцеляризмів («вищезазначеного», «у відповідності до здійснення»).',
+        options: [
+          {
+            id: 'a7_1',
+            text: 'Просимо надіслати оновлений графік проведення занять у форматі PDF.',
+            isCorrect: true
+          },
+          {
+            id: 'a7_2',
+            text: 'З метою здійснення ознайомлення просимо здійснити надсилання вищезазначеного графіка.'
+          },
+          {
+            id: 'a7_3',
+            text: 'Скиньте, будь ласка, актуальну версію розкладу в пдфці на цю пошту.'
+          },
+          {
+            id: 'a7_4',
+            text: 'Нам дуже потрібно терміново отримати графік, бо без нього нічого не зрозуміло.'
+          }
+        ]
+      },
+      {
+        id: 'adm_q8',
+        topic: 'Повнота контактного підпису',
+        question: 'Які елементи має містити коректний діловий підпис у кінці електронного листа-запиту?',
+        ruleHint: 'Повний діловий підпис містить формулу ввічливості, ім’я та прізвище, посаду/роль і назву установи (закладу освіти), а також контактні дані для зворотного зв’язку.',
+        options: [
+          {
+            id: 'a8_1',
+            text: 'Формулу ввічливості, ім’я та прізвище, роль/посаду, назву закладу освіти та контактний телефон.',
+            isCorrect: true
+          },
+          {
+            id: 'a8_2',
+            text: 'Лише ім’я відправника та формулу «З повагою», оскільки електронна адреса вже відображається в полі «Від».'
+          },
+          {
+            id: 'a8_3',
+            text: 'Прізвище, назву міста, дату народження та побажання гарного дня адресату.'
+          },
+          {
+            id: 'a8_4',
+            text: 'Назву класу або підрозділу без зазначення прізвища відповідальної особи та номера телефону.'
+          }
+        ]
+      },
+      {
+        id: 'adm_q9',
+        topic: 'Оформлення листа-відповіді',
+        question: 'Що варто обов’язково зазначити на початку основного тексту ділового листа-відповіді?',
+        ruleHint: 'На початку відповіді доцільно вказати посилання на вхідний запит і його дату (наприклад, «У відповідь на Ваш запит від 13.12.2026...»), а відповіді подати у порядку запитань.',
+        options: [
+          {
+            id: 'a9_1',
+            text: 'Ввічливе звертання та чітке посилання на вхідний запит із зазначенням його дати.',
+            isCorrect: true
+          },
+          {
+            id: 'a9_2',
+            text: 'Повний переказ усього тексту вхідного листа перед тим, як перейти до першого пункту.'
+          },
+          {
+            id: 'a9_3',
+            text: 'Перелік причин, через які відповідь могла надійти пізніше, ніж очікував відправник.'
+          },
+          {
+            id: 'a9_4',
+            text: 'Одразу нумерований список фактів без звертання й згадки про дату вхідного листа.'
+          }
+        ]
+      },
+      {
+        id: 'adm_q10',
+        topic: 'Оформлення кількох запитань в одному листі',
+        question: 'Як найефективніше подати три різні запитання в основній частині електронного листа-запиту?',
+        ruleHint: 'Нумерований перелік (1), 2), 3)) спрощує сприйняття тексту й гарантує, що адресат надасть відповідь на кожен пункт у тій самій послідовності.',
+        options: [
+          {
+            id: 'a10_1',
+            text: 'Оформити їх у вигляді чіткого нумерованого переліку (1, 2, 3), щоб адресат не пропустив жодного пункту.',
+            isCorrect: true
+          },
+          {
+            id: 'a10_2',
+            text: 'Об’єднати всі запитання в одне довге складнопідрядне речення для економії місця на екрані.'
+          },
+          {
+            id: 'a10_3',
+            text: 'Надіслати три окремі електронні листи з різними темами, щоб не перевантажувати одне повідомлення.'
+          },
+          {
+            id: 'a10_4',
+            text: 'Виділити всі запитання червоним кольором і великими літерами в середині суцільного абзацу.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ДАНІ КОНТРОЛЬНОЇ ЧАСТИНИ (3 БЛОКИ, 12 ЕЛЕМЕНТІВ, МАКС. 12 БАЛІВ)
+    // =========================================================================
+    const TASKS_DATA = [
+      {
+        id: 'block1',
+        number: 1,
+        type: 'official_letter',
+        title: 'Завдання 1. Редагування службового листа',
+        shortTitle: '1. Редагування тексту в офіційно-діловий стиль',
+        maxPoints: 4,
+        description: 'Прочитайте вихідний лист із розмовними висловами та зайвою емоційністю. Оберіть для кожного з 4 слотів коректне формулювання — воно одразу з’явиться на бланку службового документа.',
+        sourceBoxTitle: 'Вихідний текст із помилками (потребує редагування):',
+        sourceText: '«Привіт! Киньте, будь ласка, пдфку з розкладом хакатону, бо нічого не зрозуміло. Нам треба дуже-дуже швидко, бо завтра вже реєстрація закривається! І ще скажіть, скільки людей може бути в команді. Відповідь чекаємо ще вчора!»',
+        questions: [
+          {
+            id: 'b1_q1',
+            slotPlaceholder: '1.1. Ввічливе звертання',
+            label: '1.1. Ввічливе звертання до адресата',
+            options: [
+              {
+                id: 'opt_b1_q1_1',
+                text: 'Привіт!',
+                feedback: 'Помилка стилю: «Привіт!» — неформальне вітання для дружньої розмови, не придатне для ділового звернення до організаторів.'
+              },
+              {
+                id: 'opt_b1_q1_2',
+                text: 'Добрий день, шановні організатори!',
+                isCorrect: true,
+                feedback: 'Правильно! Звертання «Добрий день, шановні організатори!» є ввічливим, точним за адресатом і нейтральним за стилем.'
+              },
+              {
+                id: 'opt_b1_q1_3',
+                text: 'Добрий день, шановні учасники заходу!',
+                feedback: 'Помилка адресації: лист спрямовано до організаторів заходу, а не до інших учасників.'
+              },
+              {
+                id: 'opt_b1_q1_4',
+                text: 'Шановні організатори зазначеного вище заходу, вітаємо Вас!',
+                feedback: 'Помилка стилю (зайва канцелярщина): зворот «зазначеного вище» ускладнює речення без потреби.'
+              }
+            ]
+          },
+          {
+            id: 'b1_q2',
+            slotPlaceholder: '1.2. Підстава та мета звернення',
+            label: '1.2. Підстава та мета звернення',
+            options: [
+              {
+                id: 'opt_b1_q2_1',
+                text: 'Нам треба дуже-дуже швидко, бо завтра реєстрація закривається і нічого не зрозуміло!',
+                feedback: 'Помилка стилю та точності: емоційний повтор «дуже-дуже», знак оклику і розмовне «нічого не зрозуміло» не формулюють ділової підстави.'
+              },
+              {
+                id: 'opt_b1_q2_2',
+                text: 'У зв’язку з підготовкою учнівської команди до участі в хакатоні просимо надати уточнену інформацію.',
+                isCorrect: true,
+                feedback: 'Правильно! Чітко вказано підставу (підготовка команди до хакатону) та мету звернення в нейтральному діловому стилі.'
+              },
+              {
+                id: 'opt_b1_q2_3',
+                text: 'У зв’язку з проведенням хакатону просимо надати інформацію щодо участі учнівської команди.',
+                feedback: 'Неточна підстава: звернення зумовлене підготовкою команди до участі, а не самим фактом проведення заходу.'
+              },
+              {
+                id: 'opt_b1_q2_4',
+                text: 'У зв’язку з незрозумілими умовами участі в хакатоні просимо надати додаткові роз’яснення.',
+                feedback: 'Помилка нейтральності: оцінне «незрозумілими умовами» звучить як закид, а не як об’єктивна ділова підстава.'
+              }
+            ]
+          },
+          {
+            id: 'b1_q3',
+            slotPlaceholder: '1.3. Перелік питань (нумерація)',
+            label: '1.3. Перелік питань (точність і нумерація)',
+            options: [
+              {
+                id: 'opt_b1_q3_1',
+                text: 'Киньте, будь ласка, пдфку з розкладом і скажіть, скільки людей може бути в команді.',
+                feedback: 'Помилка лексики: розмовні та сленгові слова («киньте», «пдфку») не відповідають офіційно-діловому стилю.'
+              },
+              {
+                id: 'opt_b1_q3_2',
+                text: 'Просимо надіслати: 1) програму та розклад заходу у форматі PDF; 2) вимоги до кількісного складу команди.',
+                isCorrect: true,
+                feedback: 'Правильно! Точно вказано формат файлу (PDF), збережено обидва пункти запиту та оформлено їх зручним нумерованим списком.'
+              },
+              {
+                id: 'opt_b1_q3_3',
+                text: 'Просимо надіслати: 1) програму заходу у форматі PDF; 2) список учасників попередніх етапів.',
+                feedback: 'Помилка змісту: пропущено розклад і замінено вимогу до кількісного складу команди на інший документ.'
+              },
+              {
+                id: 'opt_b1_q3_4',
+                text: 'Просимо надіслати: 1) розклад заходу в електронному вигляді; 2) загальні відомості про команди.',
+                feedback: 'Помилка конкретності: замість чіткого формату PDF вказано нечітке «в електронному вигляді», а вимоги до складу замінено на «загальні відомості».'
+              }
+            ]
+          },
+          {
+            id: 'b1_q4',
+            slotPlaceholder: '1.4. Строк відповіді та завершення',
+            label: '1.4. Строк відповіді та ввічливе завершення',
+            options: [
+              {
+                id: 'opt_b1_q4_1',
+                text: 'Відповідь чекаємо ще вчора!',
+                feedback: 'Помилка точності та етикету: вислів «ще вчора!» є іронічним і не вказує реальної дати, до якої потрібна відповідь.'
+              },
+              {
+                id: 'opt_b1_q4_2',
+                text: 'Відповідь просимо надіслати до 16.12.2026. Заздалегідь дякуємо за співпрацю.',
+                isCorrect: true,
+                feedback: 'Правильно! Зазначено конкретну дату («до 16.12.2026») та подано коректну формулу ввічливого завершення.'
+              },
+              {
+                id: 'opt_b1_q4_3',
+                text: 'Відповідь просимо надіслати якомога швидше до завершення реєстрації. Дякуємо за увагу.',
+                feedback: 'Помилка точності: не вказано конкретної дати, а «якомога швидше» не задає чіткого строку.'
+              },
+              {
+                id: 'opt_b1_q4_4',
+                text: 'Будемо вдячні за відповідь до 16.12.2026, якщо буде така можливість. Гарного дня!',
+                feedback: 'Помилка ділового тону: умовна вставка «якщо буде така можливість» послаблює запит, а «Гарного дня!» має побутовий відтінок.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'block2',
+        number: 2,
+        type: 'email_request',
+        title: 'Завдання 2. Конструювання електронного листа-запиту',
+        shortTitle: '2. Складання електронного листа-запиту',
+        maxPoints: 4,
+        description: 'Сконструюйте електронний лист-запит до оргкомітету обласного хакатону: змістовну тему, логічний вступ, чіткий перелік питань зі строком і повний контактний підпис.',
+        sourceBoxTitle: 'Умова завдання:',
+        sourceText: 'Відправник — Олександр Коваленко, координатор команди 11-А класу Ліцею № 1 (тел.: +38 (000) 000-00-00). Потрібно дізнатися: 1) граничний строк подання заявки; 2) вимоги до складу команди; 3) формат проведення заходу. Очікуваний строк відповіді — до 16.12.2026.',
+        questions: [
+          {
+            id: 'b2_q1',
+            slotPlaceholder: '2.1. Введіть тему листа',
+            label: '2.1. Поле «Тема листа»',
+            options: [
+              {
+                id: 'opt_b2_q1_1',
+                text: 'ТЕРМІНОВО!!! ПИТАННЯ ПО ХАКАТОНУ',
+                feedback: 'Помилка етикету електронної пошти: суцільні ВЕЛИКІ ЛІТЕРИ (КАПС) і три знаки оклику неприйнятні в діловій темі листа.'
+              },
+              {
+                id: 'opt_b2_q1_2',
+                text: 'Запит щодо участі учнів 11 класу в обласному хакатоні з цифрової грамотності',
+                isCorrect: true,
+                feedback: 'Правильно! Тема коротка, змістовна, написана без КАПСУ й знаків оклику та точно передає суть звернення.'
+              },
+              {
+                id: 'opt_b2_q1_3',
+                text: 'Інформація щодо проведення обласного хакатону з цифрової грамотності',
+                feedback: 'Помилка інформативності: формулювання нагадує інформаційне повідомлення, а не запит щодо участі учнів 11 класу.'
+              },
+              {
+                id: 'opt_b2_q1_4',
+                text: 'Просимо надіслати програму, вимоги до команди та формат обласного хакатону',
+                feedback: 'Помилка оформлення поля «Тема»: перенесено повне прохання з основного тексту замість стислого заголовка.'
+              }
+            ]
+          },
+          {
+            id: 'b2_q2',
+            slotPlaceholder: '2.2. Вступ (підстава звернення)',
+            label: '2.2. Вступ (підстава звернення)',
+            options: [
+              {
+                id: 'opt_b2_q2_1',
+                text: 'У зв’язку з тим, що учні 11 класу вирішили взяти участь у хакатоні, просимо надіслати відповідь до 16.12.2026.',
+                feedback: 'Помилка структури й стилю: побутове формулювання та перенесення строку відповіді у вступ порушують логіку тексту.'
+              },
+              {
+                id: 'opt_b2_q2_2',
+                text: 'У зв’язку з формуванням команди закладу освіти для участі в обласному хакатоні з цифрової грамотності звертаємося до Вас із проханням надати роз’яснення.',
+                isCorrect: true,
+                feedback: 'Правильно! Вступ точно пояснює підставу звернення — формування команди закладу освіти для участі в хакатоні.'
+              },
+              {
+                id: 'opt_b2_q2_3',
+                text: 'У зв’язку з організацією обласного хакатону з цифрової грамотності звертаємося до Вас із проханням уточнити умови участі команди.',
+                feedback: 'Помилка логіки: організатори заходу не запитують умови участі команди такою фразою.'
+              },
+              {
+                id: 'opt_b2_q2_4',
+                text: 'У зв’язку з проведенням обласного хакатону звертаємося до Вас із проханням надати інформацію.',
+                feedback: 'Неповна підстава: не вказано конкретну причину звернення — формування команди закладу освіти.'
+              }
+            ]
+          },
+          {
+            id: 'b2_q3',
+            slotPlaceholder: '2.3. Основна частина і строк відповіді',
+            label: '2.3. Основна частина (запитання та строк відповіді)',
+            options: [
+              {
+                id: 'opt_b2_q3_1',
+                text: 'Просимо поінформувати про граничний строк подання заявки, вимоги до складу команди та формат проведення обласного хакатону.',
+                feedback: 'Помилка структури й точності: відсутня нумерація пунктів і не вказано дату, до якої очікується відповідь.'
+              },
+              {
+                id: 'opt_b2_q3_2',
+                text: 'Просимо поінформувати про: 1) граничний строк подання заявки; 2) вимоги до складу команди; 3) формат проведення заходу. Відповідь просимо надіслати до 16.12.2026.',
+                isCorrect: true,
+                feedback: 'Правильно! Подано всі три пункти запиту в чіткій нумерації та вказано конкретний строк відповіді — до 16.12.2026.'
+              },
+              {
+                id: 'opt_b2_q3_3',
+                text: 'Просимо поінформувати про: 1) граничний строк подання заявки; 2) формат проведення заходу. Відповідь просимо надіслати до 16.12.2026.',
+                feedback: 'Помилка повноти: пропущено важливий пункт про вимоги до складу команди.'
+              },
+              {
+                id: 'opt_b2_q3_4',
+                text: 'Просимо поінформувати про: 1) дату початку хакатону; 2) кількість учасників; 3) місце проведення. Відповідь просимо надіслати до 16.12.2026.',
+                feedback: 'Помилка змісту пунктів: граничний строк заявки підмінено датою початку, а вимоги до складу зведено лише до кількості учасників.'
+              }
+            ]
+          },
+          {
+            id: 'b2_q4',
+            slotPlaceholder: '2.4. Контактний підпис відправника',
+            label: '2.4. Завершення та контактний підпис відправника',
+            options: [
+              {
+                id: 'opt_b2_q4_1',
+                text: 'З повагою, Іван',
+                feedback: 'Неповний підпис: зазначено лише ім’я без прізвища, ролі/класу, закладу освіти та контактного телефону.'
+              },
+              {
+                id: 'opt_b2_q4_2',
+                text: 'З повагою, Олександр Коваленко, координатор команди 11-А класу Ліцею № 1, тел.: +38 (000) 000-00-00',
+                isCorrect: true,
+                feedback: 'Правильно! Повний підпис містить формулу ввічливості, ім’я та прізвище, роль і заклад освіти, а також контактний телефон.'
+              },
+              {
+                id: 'opt_b2_q4_3',
+                text: 'З повагою, Олександр Коваленко, координатор команди 11-А класу Ліцею № 1.',
+                feedback: 'Помилка повноти реквізитів: відсутні контактні дані (телефон) для зворотного зв’язку.'
+              },
+              {
+                id: 'opt_b2_q4_4',
+                text: 'З повагою, Олександр Коваленко, учень 11-А класу, тел.: +38 (000) 000-00-00',
+                feedback: 'Неточно вказано статус: не зазначено роль координатора команди та назву закладу освіти.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'block3',
+        number: 3,
+        type: 'email_reply',
+        title: 'Завдання 3. Конструювання електронного листа-відповіді',
+        shortTitle: '3. Складання електронного листа-відповіді та етикет',
+        maxPoints: 4,
+        description: 'Складіть лист-відповідь на запит від 13.12.2026 щодо участі учнів 11 класу в обласному хакатоні з цифрової грамотності та коректно повідомте про прикріплений файл.',
+        sourceBoxTitle: 'Вхідні дані та факти для підготовки відповіді:',
+        sourceText: 'Вхідний лист від 13.12.2026 із темою «Запит щодо участі учнів 11 класу в обласному хакатоні з цифрової грамотності». Факти для відповіді: 1) заявки приймаються до 18.12.2026 включно; 2) склад команди — до 4 учнів та 1 керівник; 3) відбірковий етап відбудеться в онлайн-форматі. До листа додається файл Programa_Hakaton_2026.pdf.',
+        questions: [
+          {
+            id: 'b3_q1',
+            slotPlaceholder: '3.1. Тема листа-відповіді',
+            label: '3.1. Тема листа-відповіді (збереження ланцюжка)',
+            options: [
+              {
+                id: 'opt_b3_q1_1',
+                text: 'Fwd: Запит щодо участі учнів 11 класу в обласному хакатоні з цифрової грамотності',
+                feedback: 'Помилка префікса: «Fwd:» означає пересилання листа, а для відповіді в ланцюжку використовується «Re:».'
+              },
+              {
+                id: 'opt_b3_q1_2',
+                text: 'Re: Запит щодо участі учнів 11 класу в обласному хакатоні з цифрової грамотності',
+                isCorrect: true,
+                feedback: 'Правильно! Префікс «Re:» і збереження початкової теми утримують запит та відповідь в одному ланцюжку листування.'
+              },
+              {
+                id: 'opt_b3_q1_3',
+                text: 'Відповідь',
+                feedback: 'Неінформативна тема: однослівна тема «Відповідь» не розкриває змісту й розриває ланцюжок переписки.'
+              },
+              {
+                id: 'opt_b3_q1_4',
+                text: 'Re: Програма та умови участі в обласному хакатоні з цифрової грамотності',
+                feedback: 'Змінено вихідну тему: формулювання теми листа-відповіді не відповідає темі вхідного запиту.'
+              }
+            ]
+          },
+          {
+            id: 'b3_q2',
+            slotPlaceholder: '3.2. Початок і посилання на запит',
+            label: '3.2. Початок листа-відповіді (посилання на запит)',
+            options: [
+              {
+                id: 'opt_b3_q2_1',
+                text: 'Шановний Олександре Олексійовичу! Повідомляємо основні умови участі в обласному хакатоні:',
+                feedback: 'Відсутнє посилання на запит: у відповіді варто зазначити, на який саме запит і від якої дати (13.12.2026) ви відповідаєте.'
+              },
+              {
+                id: 'opt_b3_q2_2',
+                text: 'Шановний Олександре Олексійовичу! У відповідь на Ваш запит від 13.12.2026 повідомляємо необхідну інформацію:',
+                isCorrect: true,
+                feedback: 'Правильно! Використано ввічливе звертання на ім’я та по батькові й чітко вказано дату вхідного запиту — 13.12.2026.'
+              },
+              {
+                id: 'opt_b3_q2_3',
+                text: 'Шановний Олександре Олексійовичу! У відповідь на Ваш запит повідомляємо необхідну інформацію:',
+                feedback: 'Неповна точність: у посиланні на вхідний запит пропущено його дату (13.12.2026).'
+              },
+              {
+                id: 'opt_b3_q2_4',
+                text: 'Добрий день, Олександре! Надсилаємо інформацію щодо запиту про участь у хакатоні:',
+                feedback: 'Помилка етикету й точності: звертання лише на ім’я менш коректне для ділової переписки, а дата запиту відсутня.'
+              }
+            ]
+          },
+          {
+            id: 'b3_q3',
+            slotPlaceholder: '3.3. Основна частина відповіді за фактами',
+            label: '3.3. Основна частина відповіді (за фактами з умови)',
+            options: [
+              {
+                id: 'opt_b3_q3_1',
+                text: '1) заявки приймаються до 18.12.2026 включно; 2) відбірковий етап відбудеться в онлайн-форматі.',
+                feedback: 'Неповна відповідь: надано відповідь лише на два пункти із трьох — пропущено склад команди (до 4 учнів та 1 керівник).'
+              },
+              {
+                id: 'opt_b3_q3_2',
+                text: '1) заявки приймаються до 18.12.2026 включно; 2) склад команди — до 4 учнів та 1 керівник; 3) відбірковий етап відбудеться в онлайн-форматі.',
+                isCorrect: true,
+                feedback: 'Правильно! Усі три факти точно відповідають вхідним даним і подані в правильному порядку за пунктами.'
+              },
+              {
+                id: 'opt_b3_q3_3',
+                text: '1) заявки приймаються до 16.12.2026; 2) склад команди — до 4 учнів та 1 керівник; 3) відбірковий етап відбудеться в очному форматі.',
+                feedback: 'Помилка фактичної точності: за умовою заявки приймаються до 18.12.2026 включно, а відбірковий етап проходить в онлайн-форматі.'
+              },
+              {
+                id: 'opt_b3_q3_4',
+                text: '1) відбірковий етап відбудеться в онлайн-форматі; 2) заявки приймаються до 18.12.2026 включно; 3) склад команди — до 4 учнів та 1 керівник.',
+                feedback: 'Порушено порядок пунктів: відповіді мають відповідати послідовності запитань у запиті (строк → склад команди → формат).'
+              }
+            ]
+          },
+          {
+            id: 'b3_q4',
+            slotPlaceholder: '3.4. Повідомлення про вкладення та підпис',
+            label: '3.4. Повідомлення про прикріплений файл',
+            options: [
+              {
+                id: 'opt_b3_q4_1',
+                text: 'Детальну програму заходу додаємо у вкладенні (файл документ_новий_2.docx). З повагою, оргкомітет заходу.',
+                feedback: 'Помилка іменування файлу та формату: замість зрозумілої назви у форматі PDF вказано випадкове ім’я «документ_новий_2.docx».'
+              },
+              {
+                id: 'opt_b3_q4_2',
+                text: 'Детальну програму заходу додаємо у вкладенні (файл Programa_Hakaton_2026.pdf). З повагою, оргкомітет заходу.',
+                isCorrect: true,
+                feedback: 'Правильно! У тексті вказано наявність вкладення, коректну назву файла та формат PDF.'
+              },
+              {
+                id: 'opt_b3_q4_3',
+                text: 'Детальну програму заходу додаємо у вкладенні до цього листа. З повагою, оргкомітет заходу.',
+                feedback: 'Неповна інформативність: не вказано конкретну назву та формат прикріпленого файла (Programa_Hakaton_2026.pdf).'
+              },
+              {
+                id: 'opt_b3_q4_4',
+                text: 'Усі деталі проведення заходу наведено вище у тексті листа. З повагою, оргкомітет заходу.',
+                feedback: 'Помилка повноти: за умовою до листа додається файл програми заходу, про що потрібно зазначити в тексті.'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // СТАН ЗАСТОСУНКУ
+    // =========================================================================
+    let currentStage = 1; // 1: intro, 2: admission, 3: control, 4: results
+
+    // Таймер
+    let remainingSeconds = TOTAL_DURATION_SECONDS;
+    let timerInterval = null;
+    let timerStarted = false;
+
+    // Пропускний тест
+    let admissionAttempt = 1;
+    let shuffledAdmission = [];
+    const admissionAnswers = {};
+    let admissionPassed = false;
+    let admissionBestPercent = 0;
+
+    // Контрольна частина
+    let shuffledTasks = [];
+    const userAnswers = {};
+    let isControlSubmitted = false;
+    let evaluationSnapshot = null;
+    let latestCertData = null;
+
+    // =========================================================================
+    // ДОПОМІЖНІ ФУНКЦІЇ
+    // =========================================================================
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatClassClean(value) {
+      return String(value || '')
+        .trim()
+        .replace(/[\s\-–—_]+/g, '')
+        .toUpperCase();
+    }
+
+    function sanitizeFilenameToken(value) {
+      return String(value || '')
+        .trim()
+        .replace(/[\\/:*?"<>|]/g, '')
+        .replace(/\s+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_+|_+$/g, '');
+    }
+
+    function formatDateTimeParts(dateObj) {
+      const d = dateObj || new Date();
+      const yyyy = String(d.getFullYear());
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return {
+        displayDate: `${dd}.${mm}.${yyyy}`,
+        displayDateTime: `${dd}.${mm}.${yyyy} ${hh}:${min}`
+      };
+    }
+
+    function estimateBase64DecodedBytes(base64Str) {
+      const clean = String(base64Str || '').replace(/^data:[^;]+;base64,/, '').trim();
+      if (!clean) return 0;
+      const padding = clean.endsWith('==') ? 2 : (clean.endsWith('=') ? 1 : 0);
+      return Math.max(0, Math.floor((clean.length * 3) / 4) - padding);
+    }
+
+    function showMessage(text, type = 'error') {
+      const box = document.getElementById('message-box');
+      if (!box) return;
+      box.textContent = text;
+      box.classList.remove(
+        'hidden',
+        'bg-rose-50', 'border-rose-300', 'text-rose-900',
+        'bg-emerald-50', 'border-emerald-300', 'text-emerald-900',
+        'bg-amber-50', 'border-amber-300', 'text-amber-900'
+      );
+      if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+      } else if (type === 'warning') {
+        box.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+      } else {
+        box.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+      }
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function hideMessage() {
+      const box = document.getElementById('message-box');
+      if (box) box.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // ТАЙМЕР (35 ХВИЛИН) ТА СТЕППЕР ЕТАПІВ
+    // =========================================================================
+    function updateTimerUI() {
+      const display = document.getElementById('timer-display');
+      const badge = document.getElementById('timer-badge');
+      if (!display || !badge) return;
+
+      const mins = Math.floor(remainingSeconds / 60);
+      const secs = remainingSeconds % 60;
+      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      badge.classList.remove('border-amber-400', 'bg-amber-950/60', 'border-rose-500', 'bg-rose-950/70');
+      if (remainingSeconds === 0) {
+        badge.classList.add('border-rose-500', 'bg-rose-950/70');
+      } else if (remainingSeconds <= 5 * 60) {
+        badge.classList.add('border-amber-400', 'bg-amber-950/60');
+      }
+    }
+
+    function startTimer() {
+      if (timerStarted) return;
+      timerStarted = true;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds -= 1;
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function setStage(stageNum) {
+      currentStage = stageNum;
+      hideMessage();
+
+      const stages = {
+        1: document.getElementById('stage-intro'),
+        2: document.getElementById('stage-admission'),
+        3: document.getElementById('stage-control'),
+        4: document.getElementById('stage-results')
+      };
+
+      Object.keys(stages).forEach((key) => {
+        const el = stages[key];
+        if (!el) return;
+        if (Number(key) === stageNum) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      // Оновлюємо вигляд степпера
+      for (let i = 1; i <= 4; i++) {
+        const ind = document.getElementById(`step-ind-${i}`);
+        if (!ind) continue;
+        const circle = ind.querySelector('span:first-child');
+
+        ind.className = 'flex items-center gap-2 px-3 py-2 rounded-lg border transition ';
+        if (i < stageNum) {
+          ind.className += 'bg-emerald-600/25 border-emerald-400/50 text-emerald-100';
+          if (circle) {
+            circle.className = 'w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] font-bold shrink-0';
+            circle.textContent = '✓';
+          }
+        } else if (i === stageNum) {
+          ind.className += 'bg-blue-600/35 border-blue-400/70 text-white shadow-sm';
+          if (circle) {
+            circle.className = 'w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[11px] font-bold shrink-0';
+            circle.textContent = String(i);
+          }
+        } else {
+          ind.className += 'bg-white/5 border-white/10 text-slate-400';
+          if (circle) {
+            circle.className = 'w-5 h-5 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] font-bold shrink-0';
+            circle.textContent = String(i);
+          }
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // ЛОГІКА ЕТАПУ 2: ПРОПУСКНА ЧАСТИНА (ТЕСТ-ДОПУСК)
+    // =========================================================================
+    function buildShuffledAdmission() {
+      shuffledAdmission = ADMISSION_QUESTIONS.map((q) => ({
+        ...q,
+        options: fisherYatesShuffle(q.options)
+      }));
+    }
+
+    function updateAdmissionProgress() {
+      const el = document.getElementById('admission-progress-text');
+      if (!el) return;
+      const count = Object.keys(admissionAnswers).length;
+      el.textContent = `Надано відповідей: ${count} із ${shuffledAdmission.length}`;
+    }
+
+    function renderAdmissionTest() {
+      const container = document.getElementById('admission-questions-container');
+      const attemptBadge = document.getElementById('admission-attempt-badge');
+      if (!container) return;
+
+      if (attemptBadge) attemptBadge.textContent = `#${admissionAttempt}`;
+      container.innerHTML = '';
+
+      shuffledAdmission.forEach((q, qIdx) => {
+        const selectedId = admissionAnswers[q.id];
+        let optionsHtml = '';
+
+        q.options.forEach((opt, optIdx) => {
+          const letter = OPTION_LETTERS[optIdx] || '';
+          const isSelected = selectedId === opt.id;
+          const cardCls = isSelected ? 'option-selected' : 'border-slate-200 bg-white';
+          const badgeCls = isSelected ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700';
+
+          optionsHtml += `
+            <button
+              type="button"
+              data-adm-qid="${q.id}"
+              data-adm-oid="${opt.id}"
+              ${admissionPassed ? 'disabled' : ''}
+              class="option-card w-full text-left rounded-xl border p-3.5 flex items-start gap-3 ${cardCls} ${admissionPassed ? 'disabled-option cursor-default' : 'cursor-pointer'}"
+            >
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-extrabold shrink-0 mt-0.5 ${badgeCls}">
+                ${letter}
+              </span>
+              <span class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(opt.text)}</span>
+            </button>
+          `;
+        });
+
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+              Питання ${qIdx + 1} із ${shuffledAdmission.length}
+            </span>
+            <span class="text-xs font-medium text-slate-500">${escapeHtml(q.topic)}</span>
+          </div>
+          <div class="text-sm sm:text-base font-bold text-slate-900 mb-3">${escapeHtml(q.question)}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${optionsHtml}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (!admissionPassed) {
+        container.querySelectorAll('button[data-adm-qid]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const qid = btn.getAttribute('data-adm-qid');
+            const oid = btn.getAttribute('data-adm-oid');
+            admissionAnswers[qid] = oid;
+            hideMessage();
+            updateAdmissionProgress();
+            renderAdmissionTest();
+          });
+        });
+      }
+
+      updateAdmissionProgress();
+    }
+
+    function handleCheckAdmission() {
+      const answeredCount = Object.keys(admissionAnswers).length;
+      if (answeredCount < shuffledAdmission.length) {
+        showMessage(
+          `Ви відповіли лише на ${answeredCount} із ${shuffledAdmission.length} запитань пропускного тесту. Дайте відповіді на всі запитання перед перевіркою.`,
+          'warning'
+        );
+        return;
+      }
+
+      hideMessage();
+
+      let correctCount = 0;
+      const wrongItems = [];
+
+      shuffledAdmission.forEach((q, idx) => {
+        const chosenId = admissionAnswers[q.id];
+        const chosenOpt = q.options.find((o) => o.id === chosenId);
+        if (chosenOpt && chosenOpt.isCorrect) {
+          correctCount += 1;
+        } else {
+          wrongItems.push({
+            number: idx + 1,
+            topic: q.topic,
+            question: q.question,
+            ruleHint: q.ruleHint
+          });
+        }
+      });
+
+      const percent = Math.round((correctCount / shuffledAdmission.length) * 100);
+      if (percent > admissionBestPercent) admissionBestPercent = percent;
+
+      const panel = document.getElementById('admission-result-panel');
+      if (!panel) return;
+      panel.classList.remove('hidden', 'border-emerald-400', 'bg-emerald-50/70', 'border-rose-300', 'bg-rose-50/70');
+
+      if (percent >= ADMISSION_THRESHOLD_PERCENT) {
+        admissionPassed = true;
+        renderAdmissionTest();
+        const checkBtn = document.getElementById('btn-check-admission');
+        if (checkBtn) checkBtn.classList.add('hidden');
+
+        panel.classList.add('border-emerald-400', 'bg-emerald-50/70');
+        panel.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Допуск отримано!</div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-emerald-950 mt-0.5">
+                Результат пропускної частини: ${correctCount} із ${shuffledAdmission.length} (${percent}%)
+              </h3>
+              <p class="text-xs sm:text-sm text-emerald-900 mt-1">
+                Ви успішно подолали поріг 80% і допускаєтесь до виконання контрольної частини практичної роботи.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="btn-go-control"
+              class="px-6 py-3 rounded-xl bg-emerald-700 text-white text-sm font-bold shadow-sm hover:bg-emerald-800 active:bg-emerald-900 transition cursor-pointer shrink-0"
+            >
+              Перейти до контрольної частини →
+            </button>
+          </div>
+        `;
+
+        const btnGo = document.getElementById('btn-go-control');
+        if (btnGo) {
+          btnGo.addEventListener('click', () => {
+            setStage(3);
+          });
+        }
+      } else {
+        panel.classList.add('border-rose-300', 'bg-rose-50/70');
+        const wrongHtml = wrongItems
+          .map(
+            (item) => `
+            <li class="bg-white rounded-xl border border-rose-200 p-3 text-xs sm:text-sm">
+              <div class="font-bold text-slate-900">Питання ${item.number}: ${escapeHtml(item.topic)}</div>
+              <div class="text-slate-600 mt-0.5">${escapeHtml(item.ruleHint)}</div>
+            </li>
+          `
+          )
+          .join('');
+
+        panel.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-rose-700">Допуск ще не отримано</div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-rose-950 mt-0.5">
+                  Результат: ${correctCount} із ${shuffledAdmission.length} (${percent}%) — потрібно щонайменше 80%
+                </h3>
+                <p class="text-xs sm:text-sm text-rose-900 mt-1">
+                  Опрацюйте правила для питань, у яких допущено помилки, та пройдіть пропускний тест повторно.
+                </p>
+              </div>
+              <button
+                type="button"
+                id="btn-retry-admission"
+                class="px-6 py-3 rounded-xl bg-rose-700 text-white text-sm font-bold shadow-sm hover:bg-rose-800 active:bg-rose-900 transition cursor-pointer shrink-0"
+              >
+                Пройти пропускний тест повторно
+              </button>
+            </div>
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-rose-900 mb-2">
+                Теми для повторення (допущено помилок: ${wrongItems.length}):
+              </div>
+              <ul class="space-y-2">${wrongHtml}</ul>
+            </div>
+          </div>
+        `;
+
+        const btnRetry = document.getElementById('btn-retry-admission');
+        if (btnRetry) {
+          btnRetry.addEventListener('click', () => {
+            admissionAttempt += 1;
+            for (const key in admissionAnswers) delete admissionAnswers[key];
+            panel.classList.add('hidden');
+            buildShuffledAdmission();
+            renderAdmissionTest();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+      }
+
+      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // =========================================================================
+    // ЛОГІКА ЕТАПУ 3: КОНТРОЛЬНА ЧАСТИНА (ВІЗУАЛЬНІ ФОРМИ ЛИСТІВ)
+    // =========================================================================
+    function buildShuffledTasks() {
+      shuffledTasks = TASKS_DATA.map((block) => ({
+        ...block,
+        questions: block.questions.map((q) => ({
+          ...q,
+          options: fisherYatesShuffle(q.options)
+        }))
+      }));
+    }
+
+    function updateControlCounters() {
+      const count = Object.keys(userAnswers).length;
+      const counter = document.getElementById('progress-counter');
+      const headerCounter = document.getElementById('control-header-counter');
+      if (counter) counter.textContent = `Обрано елементів: ${count} із 12`;
+      if (headerCounter) headerCounter.textContent = `${count} / 12`;
+    }
+
+    function renderSlotHtml(questionId, placeholder) {
+      const optId = userAnswers[questionId];
+      if (!optId) {
+        return `<span class="doc-slot doc-slot-empty">[${escapeHtml(placeholder)}]</span>`;
+      }
+      for (const block of shuffledTasks) {
+        for (const q of block.questions) {
+          if (q.id === questionId) {
+            const found = q.options.find((o) => o.id === optId);
+            if (found) {
+              let cls = 'doc-slot-filled';
+              if (isControlSubmitted) {
+                cls = found.isCorrect ? 'doc-slot-correct' : 'doc-slot-wrong';
+              }
+              return `<span class="doc-slot ${cls}">${escapeHtml(found.text)}</span>`;
+            }
+          }
+        }
+      }
+      return `<span class="doc-slot doc-slot-empty">[${escapeHtml(placeholder)}]</span>`;
+    }
+
+    // Будує візуальну форму документа для кожного з 3 завдань
+    function buildVisualDocumentHtml(block) {
+      if (block.type === 'official_letter') {
+        return `
+          <div class="rounded-2xl border border-slate-300 bg-white shadow-md overflow-hidden">
+            <!-- Шапка офіційного бланка -->
+            <div class="bg-slate-50 border-b-2 border-blue-900 px-5 py-3.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-widest text-blue-900">Бланк службового листа</div>
+                <div class="text-xs font-extrabold text-slate-900">ЛІЦЕЙ № 1 • УЧНІВСЬКА КОМАНДА</div>
+              </div>
+              <div class="text-right text-[11px] text-slate-500 font-mono">
+                <div>14.12.2026</div>
+                <div>Вих. № 01-14/42</div>
+              </div>
+            </div>
+
+            <!-- Тіло документа -->
+            <div class="p-5 sm:p-6 space-y-4 text-xs sm:text-sm leading-relaxed text-slate-800">
+              <div class="text-right text-xs text-slate-600 border-b border-slate-100 pb-3">
+                <div class="font-semibold text-slate-800">Оргкомітету обласного хакатону</div>
+                <div>з цифрової грамотності</div>
+              </div>
+
+              <div class="space-y-3">
+                <p>${renderSlotHtml('b1_q1', '1.1. Ввічливе звертання')}</p>
+                <p>${renderSlotHtml('b1_q2', '1.2. Підстава та мета звернення')}</p>
+                <p>${renderSlotHtml('b1_q3', '1.3. Перелік питань (нумерація)')}</p>
+                <p>${renderSlotHtml('b1_q4', '1.4. Строк відповіді та завершення')}</p>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>Координатор команди</span>
+                <span class="font-semibold text-slate-700">О. Коваленко</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === 'email_request') {
+        return `
+          <div class="rounded-2xl border border-slate-300 bg-white shadow-md overflow-hidden">
+            <!-- Панель вікна поштового клієнта -->
+            <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="ml-2 text-xs font-semibold text-slate-200">Новий електронний лист (Запит)</span>
+              </div>
+              <span class="text-[11px] text-slate-400">Поштовий клієнт</span>
+            </div>
+
+            <!-- Поля заголовка листа -->
+            <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-5 py-3 space-y-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-slate-500 w-12 shrink-0">Кому:</span>
+                <span class="bg-blue-100 text-blue-900 font-medium px-2.5 py-0.5 rounded-full">orgkomitet@hakaton.edu.ua</span>
+              </div>
+              <div class="flex items-start gap-2 pt-1 border-t border-slate-200/70">
+                <span class="font-semibold text-slate-500 w-12 shrink-0 mt-0.5">Тема:</span>
+                <div class="flex-grow leading-relaxed">${renderSlotHtml('b2_q1', '2.1. Тема листа')}</div>
+              </div>
+            </div>
+
+            <!-- Тіло електронного листа -->
+            <div class="p-4 sm:p-5 space-y-3.5 text-xs sm:text-sm leading-relaxed text-slate-800 min-h-[210px]">
+              <p>${renderSlotHtml('b2_q2', '2.2. Вступ (підстава звернення)')}</p>
+              <p>${renderSlotHtml('b2_q3', '2.3. Основна частина і строк відповіді')}</p>
+              <div class="pt-3 border-t border-slate-200/80 text-slate-700">
+                ${renderSlotHtml('b2_q4', '2.4. Контактний підпис відправника')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // email_reply
+      return `
+        <div class="rounded-2xl border border-emerald-300/80 bg-white shadow-md overflow-hidden">
+          <!-- Панель вікна поштового клієнта (Відповідь) -->
+          <div class="bg-emerald-950 text-white px-4 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="ml-2 text-xs font-semibold text-emerald-100">Відповідь на лист (Ланцюжок)</span>
+            </div>
+            <span class="text-[11px] text-emerald-300">Поштовий клієнт</span>
+          </div>
+
+          <!-- Поля заголовка -->
+          <div class="bg-emerald-50/40 border-b border-slate-200 px-4 sm:px-5 py-3 space-y-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-slate-500 w-12 shrink-0">Кому:</span>
+              <span class="bg-emerald-100 text-emerald-900 font-medium px-2.5 py-0.5 rounded-full">o.kovalenko@lyceum1.edu.ua</span>
+            </div>
+            <div class="flex items-start gap-2 pt-1 border-t border-slate-200/70">
+              <span class="font-semibold text-slate-500 w-12 shrink-0 mt-0.5">Тема:</span>
+              <div class="flex-grow leading-relaxed">${renderSlotHtml('b3_q1', '3.1. Тема листа-відповіді')}</div>
+            </div>
+          </div>
+
+          <!-- Тіло листа-відповіді -->
+          <div class="p-4 sm:p-5 space-y-3.5 text-xs sm:text-sm leading-relaxed text-slate-800">
+            <p>${renderSlotHtml('b3_q2', '3.2. Початок і посилання на запит')}</p>
+            <p>${renderSlotHtml('b3_q3', '3.3. Основна частина відповіді за фактами')}</p>
+            <p>${renderSlotHtml('b3_q4', '3.4. Повідомлення про вкладення та підпис')}</p>
+
+            <!-- Візуальний блок вкладеного PDF-файлу -->
+            <div class="pt-3 border-t border-slate-200">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Прикріплений файл:</div>
+              <div class="inline-flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2">
+                <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 3v6h6"></path>
+                </svg>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">Programa_Hakaton_2026.pdf</div>
+                  <div class="text-[10px] text-slate-500">PDF-документ • 420 КБ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderControlTasks() {
+      const container = document.getElementById('tasks-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      shuffledTasks.forEach((block) => {
+        const section = document.createElement('section');
+        section.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5';
+
+        let questionsHtml = '';
+        block.questions.forEach((q) => {
+          const selectedOptId = userAnswers[q.id];
+          const chosenOption = q.options.find((o) => o.id === selectedOptId);
+          const isQuestionCorrect = Boolean(chosenOption && chosenOption.isCorrect);
+
+          let optionsHtml = '';
+          q.options.forEach((opt, optIdx) => {
+            const letter = OPTION_LETTERS[optIdx] || '';
+            const isSelected = selectedOptId === opt.id;
+            let stateClasses = 'border-slate-200 bg-white';
+            let badgeClasses = 'bg-slate-100 text-slate-700';
+
+            if (!isControlSubmitted) {
+              if (isSelected) {
+                stateClasses = 'option-selected';
+                badgeClasses = 'bg-blue-700 text-white';
+              }
+            } else {
+              stateClasses += ' disabled-option cursor-default';
+              if (opt.isCorrect) {
+                stateClasses = 'border-emerald-500 bg-emerald-50/70 disabled-option cursor-default';
+                badgeClasses = 'bg-emerald-700 text-white';
+              } else if (isSelected && !opt.isCorrect) {
+                stateClasses = 'border-rose-500 bg-rose-50/70 disabled-option cursor-default';
+                badgeClasses = 'bg-rose-700 text-white';
+              }
+            }
+
+            optionsHtml += `
+              <button
+                type="button"
+                data-qid="${q.id}"
+                data-oid="${opt.id}"
+                ${isControlSubmitted ? 'disabled' : ''}
+                class="option-card w-full text-left rounded-xl border p-3 flex items-start gap-2.5 ${stateClasses} ${isControlSubmitted ? '' : 'cursor-pointer'}"
+              >
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-extrabold shrink-0 mt-0.5 ${badgeClasses}">
+                  ${letter}
+                </span>
+                <span class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(opt.text)}</span>
+              </button>
+            `;
+          });
+
+          let feedbackHtml = '';
+          if (isControlSubmitted) {
+            const correctIdx = q.options.findIndex((o) => o.isCorrect);
+            const correctLetter = OPTION_LETTERS[correctIdx] || '';
+            const chosenIdx = q.options.findIndex((o) => o.id === selectedOptId);
+            const chosenLetter = OPTION_LETTERS[chosenIdx] || '';
+            const specificFeedback = chosenOption ? chosenOption.feedback : '';
+            const correctOptionObj = q.options[correctIdx];
+
+            feedbackHtml = `
+              <div class="mt-2.5 rounded-xl p-3 text-xs leading-relaxed border ${
+                isQuestionCorrect
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : 'bg-rose-50 border-rose-300 text-rose-950'
+              }">
+                <div class="font-bold mb-1">
+                  ${
+                    isQuestionCorrect
+                      ? `✓ Правильно — варіант ${correctLetter} (+1 бал)`
+                      : `✕ Помилка (обрано варіант ${chosenLetter}, 0 балів)`
+                  }
+                </div>
+                <div>${escapeHtml(specificFeedback)}</div>
+                ${
+                  !isQuestionCorrect && correctOptionObj
+                    ? `<div class="mt-1.5 pt-1.5 border-t border-rose-200/80 text-emerald-900 font-medium">
+                        <strong>Еталон (${correctLetter}):</strong> «${escapeHtml(correctOptionObj.text)}»
+                      </div>`
+                    : ''
+                }
+              </div>
+            `;
+          }
+
+          questionsHtml += `
+            <div class="rounded-xl border border-slate-200/90 bg-slate-50/60 p-3.5 sm:p-4">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 mb-2.5">${escapeHtml(q.label)}</div>
+              <div class="space-y-2">
+                ${optionsHtml}
+              </div>
+              ${feedbackHtml}
+            </div>
+          `;
+        });
+
+        // Двоколонковий макет: ліворуч/зверху візуальна форма листа (sticky на десктопі), праворуч панель вибору
+        section.innerHTML = `
+          <div class="border-b border-slate-100 pb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">${escapeHtml(block.title)}</h3>
+              <span class="text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+                Максимум: ${block.maxPoints} бали
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(block.description)}</p>
+            <div class="mt-3 rounded-xl bg-amber-50/80 border border-amber-200/90 p-3.5 text-xs sm:text-sm text-slate-800">
+              <div class="font-bold text-amber-950 mb-1">${escapeHtml(block.sourceBoxTitle)}</div>
+              <div class="leading-relaxed">${escapeHtml(block.sourceText)}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Візуальна форма конструйованого документа -->
+            <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
+                <span>Візуальна форма документа</span>
+                <span class="text-blue-700 normal-case font-semibold">Оновлюється миттєво</span>
+              </div>
+              ${buildVisualDocumentHtml(block)}
+            </div>
+
+            <!-- Панель вибору елементів -->
+            <div class="lg:col-span-7 space-y-4">
+              ${questionsHtml}
+            </div>
+          </div>
+        `;
+
+        container.appendChild(section);
+      });
+
+      if (!isControlSubmitted) {
+        container.querySelectorAll('button[data-qid]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const qid = btn.getAttribute('data-qid');
+            const oid = btn.getAttribute('data-oid');
+            userAnswers[qid] = oid;
+            hideMessage();
+            updateControlCounters();
+            renderControlTasks();
+          });
+        });
+      }
+
+      updateControlCounters();
+    }
+
+    // =========================================================================
+    // ОЦІНЮВАННЯ КОНТРОЛЬНОЇ ЧАСТИНИ
+    // =========================================================================
+    function getAchievementLevel(score) {
+      if (score >= 10) return 'Високий рівень';
+      if (score >= 7) return 'Достатній рівень';
+      if (score >= 4) return 'Середній рівень';
+      return 'Початковий рівень';
+    }
+
+    function getModuleSkillStatus(score, maxPoints) {
+      if (score === maxPoints) return 'Високий рівень';
+      if (score >= 3) return 'Достатній рівень';
+      if (score >= 2) return 'Потребує тренування';
+      return 'Повторне опрацювання';
+    }
+
+    function computeEvaluation() {
+      const dirScores = [0, 0, 0];
+      const mistakesList = [];
+
+      shuffledTasks.forEach((block, bIdx) => {
+        block.questions.forEach((q) => {
+          const chosenIdx = q.options.findIndex((o) => o.id === userAnswers[q.id]);
+          const selectedOpt = chosenIdx >= 0 ? q.options[chosenIdx] : null;
+          const correctIdx = q.options.findIndex((o) => o.isCorrect);
+          const correctOpt = correctIdx >= 0 ? q.options[correctIdx] : null;
+          const isCorrect = Boolean(selectedOpt && selectedOpt.isCorrect);
+
+          if (isCorrect) {
+            dirScores[bIdx] += 1;
+          } else if (selectedOpt && correctOpt) {
+            mistakesList.push({
+              blockTitle: block.shortTitle,
+              questionLabel: q.label,
+              chosenLetter: OPTION_LETTERS[chosenIdx] || '',
+              chosenText: selectedOpt.text,
+              explanation: selectedOpt.feedback,
+              correctLetter: OPTION_LETTERS[correctIdx] || '',
+              correctText: correctOpt.text
+            });
+          }
+        });
+      });
+
+      const totalScore = dirScores[0] + dirScores[1] + dirScores[2];
+      const percent = Math.round((totalScore / 12) * 100);
+      const level = getAchievementLevel(totalScore);
+
+      return { dirScores, mistakesList, totalScore, percent, level };
+    }
+
+    function handleSubmitControl() {
+      const answeredCount = Object.keys(userAnswers).length;
+      if (answeredCount < 12) {
+        showMessage(
+          `Ви обрали лише ${answeredCount} із 12 елементів. Заповніть усі слоти в трьох документах перед завершенням.`,
+          'warning'
+        );
+        return;
+      }
+
+      hideMessage();
+      isControlSubmitted = true;
+      evaluationSnapshot = computeEvaluation();
+      renderControlTasks();
+
+      const actionBar = document.getElementById('control-action-bar');
+      if (actionBar) actionBar.classList.add('hidden');
+
+      const regSection = document.getElementById('registration-modal-section');
+      if (regSection) {
+        regSection.classList.remove('hidden');
+        const errBox = document.getElementById('registration-error-box');
+        if (errBox) errBox.classList.add('hidden');
+        regSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const classInput = document.getElementById('input-student-class');
+        if (classInput) classInput.focus();
+      }
+    }
+
+    // =========================================================================
+    // ГЕНЕРАЦІЯ СЕРТИФІКАТА НА HTML5 CANVAS (ДИНАМІЧНА ВИСОТА + АНАЛІЗ ПОМИЛОК)
+    // =========================================================================
+    function getWrappedLines(ctx, text, maxWidth) {
+      const words = String(text || '').split(/\s+/);
+      const lines = [];
+      let currentLine = '';
+
+      for (let i = 0; i < words.length; i++) {
+        const word = words[i];
+        const testLine = currentLine ? `${currentLine} ${word}` : word;
+        if (ctx.measureText(testLine).width <= maxWidth) {
+          currentLine = testLine;
+        } else {
+          if (currentLine) lines.push(currentLine);
+          currentLine = word;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines.length ? lines : [''];
+    }
+
+    function drawCertificateCanvas(certData) {
+      const canvas = document.getElementById('certificate-canvas');
+      if (!canvas || !certData) return;
+
+      const W = 1200;
+      const ctx = canvas.getContext('2d');
+
+      // Попередній розрахунок висоти блоку аналізу помилок
+      const mistakes = certData.mistakesList || [];
+      const textMaxWidth = 990;
+      const preparedMistakes = [];
+      let mistakesBlockHeight = 0;
+
+      if (mistakes.length === 0) {
+        mistakesBlockHeight = 86;
+      } else {
+        ctx.font = '600 17px Inter, sans-serif';
+        mistakes.forEach((m, idx) => {
+          const titleLines = getWrappedLines(ctx, `${idx + 1}. ${m.questionLabel}`, textMaxWidth);
+          ctx.font = '400 16px Inter, sans-serif';
+          const descLines = getWrappedLines(ctx, m.explanation, textMaxWidth - 16);
+          ctx.font = '600 17px Inter, sans-serif';
+
+          const itemH = titleLines.length * 24 + descLines.length * 22 + 22;
+          preparedMistakes.push({ titleLines, descLines, itemH });
+          mistakesBlockHeight += itemH + 10;
+        });
+        mistakesBlockHeight += 24;
+      }
+
+      // Розрахунок загальної динамічної висоти полотна
+      const baseTopHeight = 670; // Шапка + ПІБ/Клас/Результат + Таблиця модулів
+      const mistakesSectionHeaderH = 44;
+      const footerHeight = 110;
+      const H = Math.max(920, baseTopHeight + mistakesSectionHeaderH + mistakesBlockHeight + footerHeight);
+
+      canvas.width = W;
+      canvas.height = H;
+
+      // 1. Фон і подвійна академічна рамка
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+
+      // 2. Верхній банер
+      ctx.fillStyle = '#172554';
+      ctx.fillRect(42, 42, W - 84, 128);
+
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = '700 17px Inter, sans-serif';
+      ctx.fillText('ОСВІТНІЙ КУРС «ОСНОВИ ЕЛЕКТРОННОГО ДОКУМЕНТООБІГУ» • 10–11 КЛАСИ', 78, 86);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 38px Inter, sans-serif';
+      ctx.fillText('СЕРТИФІКАТ ПРО ВИКОНАННЯ ПРАКТИЧНОЇ РОБОТИ', 78, 138);
+
+      // Бейдж коду уроку
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(1010, 66, 114, 42);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 22px Inter, sans-serif';
+      ctx.fillText(certData.workCode, 1032, 95);
+
+      // 3. Головний блок: КРУПНИЙ ШРИФТ для ПІБ, Класу та Результату
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 16px Inter, sans-serif';
+      ctx.fillText('ЦИМ ЗАСВІДЧУЄТЬСЯ, ЩО УЧЕНЬ / УЧЕНИЦЯ', 78, 214);
+
+      // Прізвище та ім'я (крупний шрифт, автопідбір розміру при довгому ПІБ)
+      ctx.fillStyle = '#0f172a';
+      let nameFontSize = 46;
+      ctx.font = `800 ${nameFontSize}px Inter, sans-serif`;
+      while (ctx.measureText(certData.studentName).width > 700 && nameFontSize > 28) {
+        nameFontSize -= 2;
+        ctx.font = `800 ${nameFontSize}px Inter, sans-serif`;
+      }
+      ctx.fillText(certData.studentName, 78, 270);
+
+      // Клас навчання (крупний виразний бейдж)
+      ctx.fillStyle = '#eff6ff';
+      ctx.fillRect(78, 290, 290, 52);
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(78, 290, 290, 52);
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = '800 28px Inter, sans-serif';
+      ctx.fillText(`Клас: ${certData.studentClass}`, 98, 326);
+
+      // Тема практичної роботи
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.fillText('Тема: «Стиль ділового листування. Логічні елементи тексту та порядок його викладення»', 78, 376);
+
+      // Картка підсумкового балу (КРУПНИЙ ШРИФТ: 12-бальна + відсотки)
+      const scoreBoxX = 810;
+      const scoreBoxY = 194;
+      const scoreBoxW = 314;
+      const scoreBoxH = 152;
+
+      ctx.fillStyle = '#eff6ff';
+      ctx.fillRect(scoreBoxX, scoreBoxY, scoreBoxW, scoreBoxH);
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(scoreBoxX, scoreBoxY, scoreBoxW, scoreBoxH);
+
+      ctx.fillStyle = '#1e40af';
+      ctx.font = '700 15px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ПІДСУМКОВИЙ РЕЗУЛЬТАТ', scoreBoxX + scoreBoxW / 2, scoreBoxY + 30);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 44px Inter, sans-serif';
+      ctx.fillText(`${certData.totalScore} / 12`, scoreBoxX + scoreBoxW / 2, scoreBoxY + 82);
+
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = '800 26px Inter, sans-serif';
+      ctx.fillText(`(${certData.percent}%)`, scoreBoxX + scoreBoxW / 2, scoreBoxY + 114);
+
+      ctx.fillStyle = '#047857';
+      ctx.font = '700 16px Inter, sans-serif';
+      ctx.fillText(certData.level, scoreBoxX + scoreBoxW / 2, scoreBoxY + 140);
+      ctx.textAlign = 'left';
+
+      // 4. Таблиця балів за модулями контрольної частини
+      const tableY = 408;
+      const tableW = 1046;
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(78, tableY, tableW, 44);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(78, tableY, tableW, 44);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 17px Inter, sans-serif';
+      ctx.fillText('Модуль контрольної частини', 98, tableY + 28);
+      ctx.fillText('Бали', 680, tableY + 28);
+      ctx.fillText('Рівень сформованості', 800, tableY + 28);
+
+      certData.breakdownRows.forEach((row, idx) => {
+        const y = tableY + 44 + idx * 52;
+        ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+        ctx.fillRect(78, y, tableW, 52);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeRect(78, y, tableW, 52);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '600 17px Inter, sans-serif';
+        ctx.fillText(row.title, 98, y + 32);
+
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = '800 18px Inter, sans-serif';
+        ctx.fillText(row.score, 680, y + 32);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '500 16px Inter, sans-serif';
+        ctx.fillText(row.status, 800, y + 32);
+      });
+
+      // 5. Блок «АНАЛІЗ ДОПУЩЕНИХ ПОМИЛОК»
+      let cursorY = tableY + 44 + certData.breakdownRows.length * 52 + 34;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 20px Inter, sans-serif';
+      ctx.fillText(
+        mistakes.length === 0
+          ? 'АНАЛІЗ ДОПУЩЕНИХ ПОМИЛОК'
+          : `АНАЛІЗ ДОПУЩЕНИХ ПОМИЛОК (${mistakes.length} із 12 елементів)`,
+        78,
+        cursorY
+      );
+      cursorY += 18;
+
+      if (mistakes.length === 0) {
+        ctx.fillStyle = '#ecfdf5';
+        ctx.fillRect(78, cursorY, tableW, 74);
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(78, cursorY, tableW, 74);
+
+        ctx.fillStyle = '#065f46';
+        ctx.font = '700 20px Inter, sans-serif';
+        ctx.fillText('✓ Помилок не виявлено! Усі 12 елементів ділового листування сформовано бездоганно.', 102, cursorY + 44);
+        cursorY += 86;
+      } else {
+        preparedMistakes.forEach((item) => {
+          ctx.fillStyle = '#fff1f2';
+          ctx.fillRect(78, cursorY, tableW, item.itemH);
+          ctx.strokeStyle = '#fda4af';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(78, cursorY, tableW, item.itemH);
+
+          // Вертикальна акцентна смужка
+          ctx.fillStyle = '#e11d48';
+          ctx.fillRect(78, cursorY, 6, item.itemH);
+
+          let lineY = cursorY + 24;
+          ctx.fillStyle = '#881337';
+          ctx.font = '700 17px Inter, sans-serif';
+          item.titleLines.forEach((line) => {
+            ctx.fillText(line, 100, lineY);
+            lineY += 24;
+          });
+
+          ctx.fillStyle = '#334155';
+          ctx.font = '400 16px Inter, sans-serif';
+          item.descLines.forEach((line) => {
+            ctx.fillText(line, 112, lineY);
+            lineY += 22;
+          });
+
+          cursorY += item.itemH + 10;
+        });
+      }
+
+      // 6. Нижній колонтитул сертифіката
+      const footerY = H - 86;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(78, footerY);
+      ctx.lineTo(W - 78, footerY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 16px Inter, sans-serif';
+      ctx.fillText(
+        `Дата формування: ${certData.displayDateTime}   •   Допуск: ${certData.admissionPercent}%   •   Код перевірки: ${certData.verifyCode}`,
+        78,
+        footerY + 34
+      );
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = '700 16px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('Єдиний реєстр учнівських робіт', W - 78, footerY + 34);
+      ctx.textAlign = 'left';
+    }
+
+    // =========================================================================
+    // РЕЄСТРАЦІЯ ТА ВІДОБРАЖЕННЯ ЕТАПУ 4
+    // =========================================================================
+    function renderMistakesReviewHtml(mistakesList) {
+      const wrapper = document.getElementById('mistakes-review-wrapper');
+      if (!wrapper) return;
+
+      if (mistakesList.length === 0) {
+        wrapper.innerHTML = `
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 font-medium">
+            <strong>Бездоганний результат!</strong> Усі 12 елементів ділового листування підібрано правильно, помилок не виявлено.
+          </div>
+        `;
+        return;
+      }
+
+      const itemsHtml = mistakesList
+        .map(
+          (m, i) => `
+          <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-4 space-y-2 text-xs sm:text-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">${i + 1}. ${escapeHtml(m.questionLabel)}</span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">${escapeHtml(m.blockTitle)}</span>
+            </div>
+            <div class="text-rose-900">
+              <strong>Ваш вибір (${m.chosenLetter}):</strong> «${escapeHtml(m.chosenText)}»
+            </div>
+            <div class="text-slate-800 bg-white/90 border border-rose-200/80 rounded-lg p-2.5 leading-relaxed">
+              <strong>Пояснення помилки:</strong> ${escapeHtml(m.explanation)}
+            </div>
+            <div class="text-emerald-900 font-medium">
+              <strong>Правильний варіант (${m.correctLetter}):</strong> «${escapeHtml(m.correctText)}»
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      wrapper.innerHTML = `
+        <h3 class="text-base font-bold text-rose-900 mb-3">
+          Розбір допущених помилок (${mistakesList.length} із 12 елементів):
+        </h3>
+        <div class="space-y-3">${itemsHtml}</div>
+      `;
+    }
+
+    function handleRegistrationSubmit(event) {
+      if (event) event.preventDefault();
+
+      const errBox = document.getElementById('registration-error-box');
+      const classInput = document.getElementById('input-student-class');
+      const nameInput = document.getElementById('input-student-name');
+
+      const studentClassRaw = classInput ? classInput.value.trim() : '';
+      const studentName = nameInput ? nameInput.value.trim() : '';
+
+      if (!studentClassRaw || !studentName) {
+        if (errBox) {
+          errBox.textContent = 'Обов’язково заповніть обидва поля: «Клас навчання» та «Прізвище та ім’я учня / учениці».';
+          errBox.classList.remove('hidden');
+        }
+        if (!studentClassRaw && classInput) classInput.focus();
+        else if (!studentName && nameInput) nameInput.focus();
+        return;
+      }
+
+      if (errBox) errBox.classList.add('hidden');
+      stopTimer();
+
+      const now = new Date();
+      const { displayDateTime } = formatDateTimeParts(now);
+      const cleanClass = formatClassClean(studentClassRaw);
+      const cleanName = sanitizeFilenameToken(studentName);
+      const filename = `${WORK_CODE}_${cleanClass}_${cleanName}.png`;
+      const resultString = `${evaluationSnapshot.totalScore} / 12 (${evaluationSnapshot.percent}%)`;
+
+      const codeSuffix = String(
+        Math.abs((studentName.length * 137 + evaluationSnapshot.totalScore * 53 + now.getMinutes() * 17) % 9000) + 1000
+      );
+      const verifyCode = `DO02-${evaluationSnapshot.totalScore}B-${codeSuffix}`;
+
+      const breakdownRows = shuffledTasks.map((block, idx) => ({
+        title: block.shortTitle,
+        score: `${evaluationSnapshot.dirScores[idx]} / ${block.maxPoints}`,
+        status: getModuleSkillStatus(evaluationSnapshot.dirScores[idx], block.maxPoints)
+      }));
+
+      latestCertData = {
+        workCode: WORK_CODE,
+        studentName,
+        studentClass: studentClassRaw,
+        resultString,
+        totalScore: evaluationSnapshot.totalScore,
+        percent: evaluationSnapshot.percent,
+        level: evaluationSnapshot.level,
+        admissionPercent: admissionBestPercent,
+        displayDateTime,
+        verifyCode,
+        filename,
+        breakdownRows,
+        mistakesList: evaluationSnapshot.mistakesList
+      };
+
+      // Оновлюємо зведені дані на сторінці
+      document.getElementById('summary-grade').textContent = `${latestCertData.totalScore} / 12`;
+      document.getElementById('summary-level').textContent = latestCertData.level;
+      document.getElementById('summary-percent').textContent = `${latestCertData.percent}% правильних рішень`;
+
+      renderMistakesReviewHtml(latestCertData.mistakesList);
+      drawCertificateCanvas(latestCertData);
+
+      setStage(4);
+    }
+
+    // =========================================================================
+    // НАДСИЛАННЯ ДО ЄДИНОГО РЕЄСТРУ РОБІТ ТА ЗАВАНТАЖЕННЯ PNG
+    // =========================================================================
+    function showSendStatus(text, state = 'info') {
+      const banner = document.getElementById('send-status-banner');
+      if (!banner) return;
+
+      banner.classList.remove(
+        'hidden',
+        'bg-blue-50', 'border-blue-300', 'text-blue-950',
+        'bg-emerald-50', 'border-emerald-400', 'text-emerald-950',
+        'bg-rose-50', 'border-rose-400', 'text-rose-950'
+      );
+
+      if (state === 'success') {
+        banner.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-950');
+      } else if (state === 'error') {
+        banner.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-950');
+      } else {
+        banner.classList.add('bg-blue-50', 'border-blue-300', 'text-blue-950');
+      }
+
+      banner.textContent = text;
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function downloadCertificatePng() {
+      const canvas = document.getElementById('certificate-canvas');
+      if (!canvas || !latestCertData) return;
+
+      const link = document.createElement('a');
+      link.download = latestCertData.filename || 'DO-02_certificate.png';
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    async function sendCertificateToRegistry() {
+      if (!latestCertData) {
+        showSendStatus('Спочатку завершіть контрольну частину та сформуйте сертифікат.', 'error');
+        return;
+      }
+
+      const canvas = document.getElementById('certificate-canvas');
+      if (!canvas) {
+        showSendStatus('Помилка: не вдалося отримати полотно сертифіката (canvas).', 'error');
+        return;
+      }
+
+      drawCertificateCanvas(latestCertData);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      const imageBase64 = dataUrl.replace(/^data:[^;]+;base64,/, '').trim();
+
+      if (!imageBase64) {
+        showSendStatus('Помилка: не вдалося підготувати зображення сертифіката.', 'error');
+        return;
+      }
+
+      if (estimateBase64DecodedBytes(imageBase64) > MAX_TOTAL_BYTES) {
+        showSendStatus('Помилка: розмір файлу сертифіката перевищує 15 МБ.', 'error');
+        return;
+      }
+
+      const payload = {
+        workCode: WORK_CODE,
+        studentName: latestCertData.studentName,
+        studentClass: latestCertData.studentClass,
+        result: latestCertData.resultString,
+        mimeType: 'image/png',
+        filename: latestCertData.filename,
+        imageBase64
+      };
+
+      const btnSend = document.getElementById('btn-send-teacher');
+      if (btnSend) btnSend.disabled = true;
+
+      showSendStatus('Надсилання до Єдиного реєстру робіт...', 'info');
+
+      try {
+        const response = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} ${response.statusText}`);
+        }
+
+        const rawText = await response.text();
+        let result = null;
+        try {
+          result = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('Сервер повернув некоректний формат відповіді.');
+        }
+
+        if (result && result.ok === true) {
+          if (result.updated === true) {
+            showSendStatus(
+              `Результат оновлено в Єдиному реєстрі робіт (попередній файл замінено). Файл: ${result.filenameUsed || latestCertData.filename}.`,
+              'success'
+            );
+          } else {
+            showSendStatus(
+              `Успішно! Сертифікат збережено в Єдиному реєстрі робіт. Файл: ${result.filenameUsed || latestCertData.filename}.`,
+              'success'
+            );
+          }
+        } else {
+          const serverErr = (result && (result.error || result.message)) || 'Сервер відхилив запит без додаткових деталей.';
+          showSendStatus(`Помилка надсилання до Єдиного реєстру робіт: ${serverErr}`, 'error');
+        }
+      } catch (err) {
+        const reason = err && err.message ? err.message : 'Невідома мережева помилка.';
+        showSendStatus(
+          `Не вдалося надіслати результат. Причина: ${reason}. Перевірте з’єднання з інтернетом та спробуйте ще раз.`,
+          'error'
+        );
+      } finally {
+        if (btnSend) btnSend.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // ПОВНИЙ ПЕРЕЗАПУСК ТА ІНІЦІАЛІЗАЦІЯ
+    // =========================================================================
+    function resetAllAndRestart() {
+      stopTimer();
+      timerStarted = false;
+      remainingSeconds = TOTAL_DURATION_SECONDS;
+      updateTimerUI();
+
+      // Скидання пропускної частини
+      admissionAttempt = 1;
+      admissionPassed = false;
+      admissionBestPercent = 0;
+      for (const key in admissionAnswers) delete admissionAnswers[key];
+      const admPanel = document.getElementById('admission-result-panel');
+      if (admPanel) admPanel.classList.add('hidden');
+      const admCheckBtn = document.getElementById('btn-check-admission');
+      if (admCheckBtn) admCheckBtn.classList.remove('hidden');
+
+      // Скидання контрольної частини
+      isControlSubmitted = false;
+      evaluationSnapshot = null;
+      latestCertData = null;
+      for (const key in userAnswers) delete userAnswers[key];
+
+      const actionBar = document.getElementById('control-action-bar');
+      if (actionBar) actionBar.classList.remove('hidden');
+
+      const regSection = document.getElementById('registration-modal-section');
+      if (regSection) regSection.classList.add('hidden');
+
+      const sendBanner = document.getElementById('send-status-banner');
+      if (sendBanner) sendBanner.classList.add('hidden');
+
+      buildShuffledAdmission();
+      buildShuffledTasks();
+      renderAdmissionTest();
+      renderControlTasks();
+      setStage(1);
+    }
+
+    function initApp() {
+      buildShuffledAdmission();
+      buildShuffledTasks();
+      renderAdmissionTest();
+      renderControlTasks();
+      updateTimerUI();
+
+      const btnStartAdmission = document.getElementById('btn-start-admission');
+      if (btnStartAdmission) {
+        btnStartAdmission.addEventListener('click', () => {
+          startTimer();
+          setStage(2);
+        });
+      }
+
+      const btnCheckAdmission = document.getElementById('btn-check-admission');
+      if (btnCheckAdmission) {
+        btnCheckAdmission.addEventListener('click', handleCheckAdmission);
+      }
+
+      const btnSubmitControl = document.getElementById('btn-submit-control');
+      if (btnSubmitControl) {
+        btnSubmitControl.addEventListener('click', handleSubmitControl);
+      }
+
+      const btnResetControl = document.getElementById('btn-reset-control');
+      if (btnResetControl) {
+        btnResetControl.addEventListener('click', () => {
+          if (isControlSubmitted) return;
+          for (const key in userAnswers) delete userAnswers[key];
+          hideMessage();
+          buildShuffledTasks();
+          renderControlTasks();
+        });
+      }
+
+      const regForm = document.getElementById('registration-form');
+      if (regForm) {
+        regForm.addEventListener('submit', handleRegistrationSubmit);
+      }
+
+      const btnSendTeacher = document.getElementById('btn-send-teacher');
+      if (btnSendTeacher) {
+        btnSendTeacher.addEventListener('click', sendCertificateToRegistry);
+      }
+
+      const btnDownloadPng = document.getElementById('btn-download-png');
+      if (btnDownloadPng) {
+        btnDownloadPng.addEventListener('click', downloadCertificatePng);
+      }
+
+      const btnRestartAll = document.getElementById('btn-restart-all');
+      if (btnRestartAll) {
+        btnRestartAll.addEventListener('click', resetAllAndRestart);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
